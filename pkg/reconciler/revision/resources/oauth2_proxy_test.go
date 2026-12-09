@@ -177,12 +177,14 @@ func oauth2ProxyContainer(proxyPort, userPort int32, envFrom []corev1.EnvFromSou
 		},
 		Resources: corev1.ResourceRequirements{
 			Requests: corev1.ResourceList{
-				corev1.ResourceCPU:    resource.MustParse("125m"),
-				corev1.ResourceMemory: resource.MustParse("250M"),
+				corev1.ResourceCPU:              resource.MustParse("125m"),
+				corev1.ResourceMemory:           resource.MustParse("250M"),
+				corev1.ResourceEphemeralStorage: resource.MustParse("50M"),
 			},
 			Limits: corev1.ResourceList{
-				corev1.ResourceCPU:    resource.MustParse("125m"),
-				corev1.ResourceMemory: resource.MustParse("250M"),
+				corev1.ResourceCPU:              resource.MustParse("125m"),
+				corev1.ResourceMemory:           resource.MustParse("250M"),
+				corev1.ResourceEphemeralStorage: resource.MustParse("200M"),
 			},
 		},
 		Lifecycle:       userLifecycle,

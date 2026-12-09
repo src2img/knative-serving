@@ -53,6 +53,12 @@ var (
 
 	// defaultOauth2ProxyMemory is the memory applied to the oauth2-proxy sidecar when the annotation is missing or invalid.
 	defaultOauth2ProxyMemory = resource.MustParse("250M")
+
+	// oauth2ProxyEphemeralStorageRequest is the ephemeral-storage request of the oauth2-proxy sidecar.
+	oauth2ProxyEphemeralStorageRequest = resource.MustParse("50M")
+
+	// oauth2ProxyEphemeralStorageLimit is the ephemeral-storage limit of the oauth2-proxy sidecar.
+	oauth2ProxyEphemeralStorageLimit = resource.MustParse("200M")
 )
 
 const (
@@ -118,18 +124,20 @@ func MakeOauth2ProxyContainer(rev *v1.Revision, _ *config.Config) (corev1.Contai
 	return oauth2ProxyContainer, nil
 }
 
-// buildOauth2ProxyResources builds the resource requirements of the oauth2-proxy sidecar. CPU and memory are read from the revision annotations, falling back to the defaults when either annotation is missing or invalid. Requests and Limits are always identical.
+// buildOauth2ProxyResources builds the resource requirements of the oauth2-proxy sidecar. CPU and memory are read from the revision annotations, falling back to the defaults when either annotation is missing or invalid. CPU and memory Requests and Limits are always identical. Ephemeral storage is fixed, with a request of 50M and a limit of 200M.
 func buildOauth2ProxyResources(rev *v1.Revision) corev1.ResourceRequirements {
 	cpu, memory := parseOauth2ProxyResources(rev.Annotations)
 
 	return corev1.ResourceRequirements{
 		Requests: corev1.ResourceList{
-			corev1.ResourceCPU:    cpu.DeepCopy(),
-			corev1.ResourceMemory: memory.DeepCopy(),
+			corev1.ResourceCPU:              cpu.DeepCopy(),
+			corev1.ResourceMemory:           memory.DeepCopy(),
+			corev1.ResourceEphemeralStorage: oauth2ProxyEphemeralStorageRequest.DeepCopy(),
 		},
 		Limits: corev1.ResourceList{
-			corev1.ResourceCPU:    cpu.DeepCopy(),
-			corev1.ResourceMemory: memory.DeepCopy(),
+			corev1.ResourceCPU:              cpu.DeepCopy(),
+			corev1.ResourceMemory:           memory.DeepCopy(),
+			corev1.ResourceEphemeralStorage: oauth2ProxyEphemeralStorageLimit.DeepCopy(),
 		},
 	}
 }
