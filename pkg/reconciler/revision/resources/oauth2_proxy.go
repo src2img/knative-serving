@@ -18,7 +18,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"knative.dev/pkg/ptr"
 	v1 "knative.dev/serving/pkg/apis/serving/v1"
-	"knative.dev/serving/pkg/reconciler/revision/config"
 )
 
 const (
@@ -56,10 +55,10 @@ var (
 	defaultOauth2ProxyMemory = resource.MustParse("250M")
 
 	// oauth2ProxyEphemeralStorageRequest is the ephemeral-storage request of the oauth2-proxy sidecar.
-	oauth2ProxyEphemeralStorageRequest = resource.MustParse("50M")
+	oauth2ProxyEphemeralStorageRequest = resource.MustParse("400M")
 
 	// oauth2ProxyEphemeralStorageLimit is the ephemeral-storage limit of the oauth2-proxy sidecar.
-	oauth2ProxyEphemeralStorageLimit = resource.MustParse("200M")
+	oauth2ProxyEphemeralStorageLimit = resource.MustParse("400M")
 
 	// oauth2ProxySecurityContext is the hardened security context of the oauth2-proxy sidecar.
 	oauth2ProxySecurityContext = &corev1.SecurityContext{
@@ -67,6 +66,8 @@ var (
 		AllowPrivilegeEscalation: ptr.Bool(false),
 		ReadOnlyRootFilesystem:   ptr.Bool(true),
 		RunAsNonRoot:             ptr.Bool(true),
+		RunAsUser:                ptr.Int64(1000),
+		RunAsGroup:               ptr.Int64(1000),
 		Capabilities: &corev1.Capabilities{
 			Drop: []corev1.Capability{"ALL"},
 		},
@@ -99,7 +100,7 @@ func IsOIDCAuthenticationEnabled(rev *v1.Revision) bool {
 		rev.Annotations[Oauth2ProxyConfigSecretAnnotation] != ""
 }
 
-func MakeOauth2ProxyContainer(rev *v1.Revision, _ *config.Config) (corev1.Container, error) {
+func MakeOauth2ProxyContainer(rev *v1.Revision) (corev1.Container, error) {
 	oauth2ProxyImage := os.Getenv(Oauth2ProxyImageEnvVar)
 	if oauth2ProxyImage == "" {
 		return corev1.Container{}, errors.New(Oauth2ProxyImageEnvVar + " environment variable cannot be empty or unset")

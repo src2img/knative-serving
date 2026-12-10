@@ -299,7 +299,7 @@ func TestMakeOauth2ProxyContainer(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv(Oauth2ProxyImageEnvVar, testOauth2ProxyImage)
 
-			got, err := MakeOauth2ProxyContainer(test.rev, revConfig())
+			got, err := MakeOauth2ProxyContainer(test.rev)
 			if err != nil {
 				t.Fatal("MakeOauth2ProxyContainer returned error:", err)
 			}
