@@ -188,7 +188,7 @@ func oauth2ProxyContainer(proxyPort, userPort int32, envFrom []corev1.EnvFromSou
 			},
 		},
 		Lifecycle:       userLifecycle,
-		SecurityContext: queueSecurityContext,
+		SecurityContext: oauth2ProxySecurityContext.DeepCopy(),
 	}
 }
 

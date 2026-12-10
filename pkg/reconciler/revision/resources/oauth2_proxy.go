@@ -16,6 +16,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/util/intstr"
+	"knative.dev/pkg/ptr"
 	v1 "knative.dev/serving/pkg/apis/serving/v1"
 	"knative.dev/serving/pkg/reconciler/revision/config"
 )
@@ -59,6 +60,20 @@ var (
 
 	// oauth2ProxyEphemeralStorageLimit is the ephemeral-storage limit of the oauth2-proxy sidecar.
 	oauth2ProxyEphemeralStorageLimit = resource.MustParse("200M")
+
+	// oauth2ProxySecurityContext is the hardened security context of the oauth2-proxy sidecar.
+	oauth2ProxySecurityContext = &corev1.SecurityContext{
+		Privileged:               ptr.Bool(false),
+		AllowPrivilegeEscalation: ptr.Bool(false),
+		ReadOnlyRootFilesystem:   ptr.Bool(true),
+		RunAsNonRoot:             ptr.Bool(true),
+		Capabilities: &corev1.Capabilities{
+			Drop: []corev1.Capability{"ALL"},
+		},
+		SeccompProfile: &corev1.SeccompProfile{
+			Type: corev1.SeccompProfileTypeRuntimeDefault,
+		},
+	}
 )
 
 const (
@@ -118,7 +133,7 @@ func MakeOauth2ProxyContainer(rev *v1.Revision, _ *config.Config) (corev1.Contai
 		Resources:      buildOauth2ProxyResources(rev),
 
 		Lifecycle:       userLifecycle,
-		SecurityContext: queueSecurityContext,
+		SecurityContext: oauth2ProxySecurityContext.DeepCopy(),
 	}
 
 	return oauth2ProxyContainer, nil
